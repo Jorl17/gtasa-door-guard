@@ -7,8 +7,8 @@ An add-on for GTA San Andreas. It is part of [my custom GTA San Andreas mod set]
 ## What you need
 
 - GTA San Andreas **1.0 US** (`gta_sa.exe`). Other versions have other addresses, and Steam and Rockstar copies must be downgraded first.
-- [Mod Loader](https://github.com/thelink2012/modloader) and an ASI loader.
-- Optional: Dynamic Locomotion, the build of 4 December 2026. The part that ends a climb at a door is only for that build.
+- [Mod Loader](https://github.com/thelink2012/modloader) and an [ASI loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader).
+- Optional: [Dynamic Locomotion](https://www.patreon.com/c/MrRealistic), the build of 4 December 2026. The part that ends a climb at a door is only for that build.
 
 ## Install
 
