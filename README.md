@@ -1,55 +1,78 @@
 # Door Guard
 
-CJ no longer ends up outdoors while the game thinks that he is in a room.
+Fixes a bug in which CJ goes through a door and ends up in an empty world that he cannot leave. This happens mostly with [Dynamic Locomotion](https://www.patreon.com/c/MrRealistic), when CJ climbs or vaults next to a door.
 
-An add-on for GTA San Andreas. It is part of [my custom GTA San Andreas mod set](https://github.com/Jorl17/gtasa-mods), the way in which I play the game. That repository lists all the parts.
+This is one part of [my custom GTA San Andreas mod set](https://github.com/Jorl17/gtasa-mods), the way in which I play the game.
 
 ## What you need
 
-- GTA San Andreas **1.0 US** (`gta_sa.exe`). Other versions have other addresses, and Steam and Rockstar copies must be downgraded first.
+- GTA San Andreas **1.0 US** (`gta_sa.exe`). If you have the Steam or the Rockstar version, downgrade it to 1.0 US first.
 - [Mod Loader](https://github.com/thelink2012/modloader) and an [ASI loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader).
-- Optional: [Dynamic Locomotion](https://www.patreon.com/c/MrRealistic), the build of 4 December 2026. The part that ends a climb at a door is only for that build.
+- Optional: [Dynamic Locomotion](https://www.patreon.com/c/MrRealistic), the build of 4 December 2026. We can end a climb at a door only in that build. The other corrections also work without it.
+- [llvm-mingw](https://github.com/mstorsjo/llvm-mingw), to build the add-on. There is no finished file to download yet.
 
 ## Install
 
 1. Install everything under "What you need".
-2. Build the add-on, see "Build". There are no ready builds here yet.
-3. Close the game and put the `.asi` file into a new folder in `modloader`, for example `modloader/Door Guard/`.
-4. Start the game. The `.log` file next to the add-on says whether it works. To remove the add-on, delete the file again.
+2. Download this repository and build the add-on, see [Build and tests](#build-and-tests). You get the file `AppRecipes.DoorGuard.asi`.
+3. Close the game. Make a new folder in `modloader`, for example `modloader/Door Guard`, and copy `AppRecipes.DoorGuard.asi` into it.
+4. Start the game. Then open `AppRecipes.DoorGuard.log`, which is in the same folder. The line `1.0.0 on.` means that the add-on works.
 
-I install my own setup with [App Recipes](https://github.com/Jorl17/app-recipes), my personal tool that puts a whole modded game together from a recipe. You do not need it for this add-on.
+To remove the add-on, delete that folder.
+
+I normally install my whole game with [App Recipes](https://github.com/Jorl17/app-recipes), my personal installer. You do not need it here.
 
 ## How it works
 
-AppRecipes.DoorGuard.asi 1.0.0: CJ is never outdoors while the game thinks he is in a room, in GTA San Andreas 1.0 US.
+**The problem.** A door to an interior does two things: it changes the number of the visible area, and it moves CJ into the room. When something else moves CJ out of the room at that moment, the game still shows only the area of the room, so he stands outdoors in an empty world.
 
-A door that leads into another area sets the number of the visible area and then moves CJ into the room. When something moves
-him out again, the game still shows only that area, so he stands in an empty world that he cannot leave.
+Dynamic Locomotion can cause this. While CJ climbs or vaults, his position is set in every frame, starting from the wall, even after a door has moved him.
 
-Dynamic Locomotion does this. While he climbs or vaults, it sets his position in every frame, from the wall where he started,
-and it does not notice that a door moved him. We end the climb when a door starts to move him.
+**The fix.** When a door starts to move CJ, we end the climb. For all other causes, we compare his position after each frame with the two sides of the door that he used:
 
-For every other cause, we compare his position with both sides of the door that he used, after each frame:
-- Outdoors just after the door moved him: we put him in the room.
-- Outdoors later, also after loading a save: we show the outdoors again, with the steps of the game after CJ dies.
-- Falling out of the room: we load the room and put him back at its door. After three times we put him outside.
+- When he is outdoors just after the door moved him, we put him in the room.
+- When he is outdoors later, or after loading a save, we show the outdoors again, with the same steps that the game uses after CJ dies.
+- When he falls out of the room, we load the room and put him back at its door. After the third time we put him outside.
 
-AppRecipes.DoorGuard.log, next to the .asi, contains each time that we did something.
+The log has a line for each time that we did something.
 
-## Addresses
+### Addresses in gta_sa.exe 1.0 US
 
-What we read, call or change in `gta_sa.exe` 1.0 US, with the names from the source:
+We read, call or change these addresses:
 
-| Address | Name | |
+| Address | Name in the source | What it is |
 |---|---|---|
+| `0x4094B0` | `HIDE_OTHER_AREAS` | CStreaming::RemoveBuildingsNotInArea |
+| `0x40EA10` | `LOAD_MODELS` | loads the requested models |
+| `0x40EB70` | `LOAD_SCENE` | loads the map around a point |
 | `0x53E981` | `GAME_PROCESS_CALL` | in Idle: call CGame::Process |
+| `0x55FF20` | `STOP_ROOM_COLOURS` | called as a door that leads outdoors does |
+| `0x96A720` | `DOORS` | CEntryExitManager::ms_entryExitStack |
+| `0x96A7C4` | `DOOR_COUNT` | CEntryExitManager::ms_entryExitStackPosn |
+| `0x96A7CC` | `DOOR_STATE` | not 0 while a door moves CJ |
+| `0xB5F851` | `IN_CUTSCENE` | whether a cutscene is running |
+| `0xB72914` | `AREA` | CGame::currArea, 0 outdoors |
+| `0xB7CB84` | `GAME_TIME` | the time of the game in milliseconds |
+| `0xB7CD98` | `PLAYER` | CWorld::Players[0].m_pPed |
 
-## Build
+### Offsets in DynamicLocomotion.asi of 4 December 2026
 
-`sh build.sh`, with the `bin` folder of [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) (i686) in `PATH`.
+The offsets count from the start of the loaded file:
 
-Tests: `test_door_guard.c`. The comment at the top of each one says how to run it.
+| Address | Name in the source | What it is |
+|---|---|---|
+| `0x634DC` | `CLIMB_STATE` | 0 when CJ does not jump, climb or land |
+
+## Build and tests
+
+Put the `bin` folder of llvm-mingw in `PATH` and run this in a shell such as Git Bash:
+
+    sh build.sh
+
+The test uses the door of the trailer in Angel Pine and your own `DynamicLocomotion.asi`, which is loaded without running it:
+
+    test_door_guard.exe <DynamicLocomotion.asi>
 
 ## Licence
 
-GNU General Public License, version 3, see [LICENSE](LICENSE). GTA San Andreas belongs to Rockstar Games, and the other mods to their authors. This project has no connection to them.
+GNU General Public License, version 3, see [LICENSE](LICENSE). GTA San Andreas belongs to Rockstar Games, and the other mods belong to their authors. This project has no connection to them.
