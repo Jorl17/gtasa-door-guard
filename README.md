@@ -26,7 +26,7 @@ I normally install my whole game with [App Recipes](https://github.com/Jorl17/ap
 
 **The problem.** A door to an interior does two things: it changes the number of the visible area, and it moves CJ into the room. When something else moves CJ out of the room at that moment, the game still shows only the area of the room, so he stands outdoors in an empty world.
 
-Dynamic Locomotion can cause this. While CJ climbs or vaults, his position is set in every frame, starting from the wall, even after a door has moved him.
+[Dynamic Locomotion](https://www.patreon.com/c/MrRealistic) can cause this. While CJ climbs or vaults, his position is set in every frame, starting from the wall, even after a door has moved him.
 
 **The fix.** When a door starts to move CJ, we end the climb. For all other causes, we compare his position after each frame with the two sides of the door that he used:
 
@@ -65,7 +65,7 @@ The offsets count from the start of the loaded file:
 
 ## Build and tests
 
-Put the `bin` folder of llvm-mingw in `PATH` and run this in a shell such as Git Bash:
+Put the `bin` folder of [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) in `PATH` and run this in a shell such as [Git Bash](https://git-scm.com/downloads):
 
     sh build.sh
 
