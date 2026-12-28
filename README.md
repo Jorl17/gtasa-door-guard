@@ -32,9 +32,9 @@ I normally install my whole game with [App Recipes](https://github.com/Jorl17/ap
 
 - When he is outdoors just after the door moved him, we put him in the room.
 - When he is outdoors later, or after loading a save, we show the outdoors again, with the same steps that the game uses after CJ dies.
-- When he falls out of the room, we load the room and put him back at its door. After the third time we put him outside.
+- When he falls out of the room, we load the room and put him back at the door. After the third time we put him outside.
 
-The log has a line for each time that we did something.
+In the log, there is a line for each time that we did something.
 
 ### Addresses in gta_sa.exe 1.0 US
 
